@@ -11,6 +11,17 @@ export function clearHomepageCache() {
   inFlight = null;
 }
 
+/** Keep Welcome in sync after a profile name save, including the short homepage cache. */
+export function patchCachedHomepageUserName(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed || !cachedResult?.user) return;
+  cachedResult = {
+    ...cachedResult,
+    user: { ...cachedResult.user, name: trimmed, first_name: trimmed },
+  };
+  cachedAt = Date.now();
+}
+
 export function getCachedHomepage(maxAgeMs = Infinity) {
   if (!cachedResult) return null;
   if (Date.now() - cachedAt > maxAgeMs) return null;

@@ -355,3 +355,25 @@ export { formatDateForDisplay } from '../../../utils/dateFormat';
 export function simulatePincodeLookup(pincode) {
     return { city: '', state: '', district: '' };
 }
+export function getNegativeEducationMarksError(marks) {
+    const text = String(marks ?? '').trim().replace(/[−–—]/g, '-');
+    if (!text) return '';
+    if (text.includes('-')) {
+        return 'Marks Percentage / CGPA cannot be negative.';
+    }
+    const dotCount = (text.match(/\./g) || []).length;
+    if (dotCount > 1 || !/^\d*\.?\d*$/.test(text)) {
+        return 'Enter one number only, like 88.73 or 8.5.';
+    }
+    const numeric = Number(text);
+    if (Number.isNaN(numeric)) {
+        return 'Enter one number only, like 88.73 or 8.5.';
+    }
+    if (numeric < 0) {
+        return 'Marks Percentage / CGPA cannot be negative.';
+    }
+    if (numeric > 100) {
+        return 'Marks Percentage cannot exceed 100.';
+    }
+    return '';
+}

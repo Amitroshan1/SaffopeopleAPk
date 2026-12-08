@@ -6,6 +6,7 @@ import { GRADIENT_HEADER_STYLE } from '../utils/gradientStyles';
 import {
     initialDataState,
     getProfileSectionCompletion,
+    getNegativeEducationMarksError,
     MANDATORY_FORM_FIELDS,
 } from '../utils/profileUtils';
 import {
@@ -159,7 +160,7 @@ const MODERN_FONT_STYLE = {
 };
 
 export const Profile = () => {
-    const { refreshUserData, bumpPhotoVersion, setUserPhoto } = useUser();
+    const { refreshUserData, bumpPhotoVersion, setUserPhoto, updateDisplayName } = useUser();
     // Helper for deep cloning the initial data structure
     const getInitialClone = () => JSON.parse(JSON.stringify(initialDataState));
     // --- UI/Control STATES ---
@@ -210,14 +211,15 @@ export const Profile = () => {
         setAdminId(aid);
         setHasEmployeeRecord(hasEmp);
         setSavedData(saved);
-        setFormData(saved.formData);
-        setCurrentAddress(saved.currentAddress);
-        setPermanentAddress(saved.permanentAddress);
-        setSameAsCurrent(saved.sameAsCurrent);
-        setFiles(saved.files);
-        setDocumentMeta(saved.documentMeta || { ...INITIAL_DOCUMENT_META });
-        setPreviousEmployment(saved.previousEmployment);
-        setEducationDetails(saved.educationDetails);
+        const editingCopy = JSON.parse(JSON.stringify(saved));
+        setFormData(editingCopy.formData);
+        setCurrentAddress(editingCopy.currentAddress);
+        setPermanentAddress(editingCopy.permanentAddress);
+        setSameAsCurrent(editingCopy.sameAsCurrent);
+        setFiles(editingCopy.files);
+        setDocumentMeta(editingCopy.documentMeta || { ...INITIAL_DOCUMENT_META });
+        setPreviousEmployment(editingCopy.previousEmployment);
+        setEducationDetails(editingCopy.educationDetails);
         if (avatarUrl) {
             setCurrentAvatarUrl(cacheBustPhotoUrl(avatarUrl));
         }
@@ -352,9 +354,16 @@ export const Profile = () => {
         const { newErrors, hasMandatoryErrors } = getMandatoryValidationErrors(
             formData, files, currentAddress, permanentAddress, sameAsCurrent, documentMeta
         );
-        setErrors(newErrors);
+        const educationErrors = {};
+        (educationDetails || []).forEach((education, index) => {
+            const error = getNegativeEducationMarksError(education.marks);
+            if (error) educationErrors[`education_${index}_marks`] = error;
+        });
+        const hasEducationErrors = Object.keys(educationErrors).length > 0;
+        setErrors({ ...newErrors, ...educationErrors });
 
-        if (hasMandatoryErrors) {
+        if (hasMandatoryErrors || hasEducationErrors) {
+            if (hasEducationErrors) setExpandedSection('education');
             setSaveStatus('Validation Error');
             showToast('Please fix validation errors before saving.', 'error');
             return false;
@@ -512,6 +521,19 @@ export const Profile = () => {
                 }
             }
             if (sectionName === 'education') {
+                const negativeIndex = (educationDetails || []).findIndex((edu) =>
+                    getNegativeEducationMarksError(edu.marks)
+                );
+                if (negativeIndex >= 0) {
+                    const marksMessage = getNegativeEducationMarksError(educationDetails[negativeIndex].marks);
+                    setExpandedSection('education');
+                    setErrors((prev) => ({
+                        ...prev,
+                        [`education_${negativeIndex}_marks`]: marksMessage,
+                    }));
+                    showToast(marksMessage, 'error');
+                    return false;
+                }
                 const items = buildEducationItems(educationDetails);
                 const { ok: eduOk, data: eduData } = await postEducationReplace(items);
                 if (!eduOk) {
@@ -617,16 +639,17 @@ export const Profile = () => {
     const handleAccordionToggle = (sectionName) => { setExpandedSection(expandedSection === sectionName ? null : sectionName); };
 
     const enterEditMode = useCallback((openSection = 'personal') => {
-        setFormData(savedData.formData);
-        setCurrentAddress(savedData.currentAddress);
-        setPermanentAddress(savedData.permanentAddress);
-        setSameAsCurrent(savedData.sameAsCurrent);
-        setFiles(savedData.files);
-        setDocumentMeta(savedData.documentMeta || { ...INITIAL_DOCUMENT_META });
-        setPreviousEmployment(savedData.previousEmployment);
+        const snapshot = JSON.parse(JSON.stringify(savedData));
+        setFormData(snapshot.formData);
+        setCurrentAddress(snapshot.currentAddress);
+        setPermanentAddress(snapshot.permanentAddress);
+        setSameAsCurrent(snapshot.sameAsCurrent);
+        setFiles(snapshot.files);
+        setDocumentMeta(snapshot.documentMeta || { ...INITIAL_DOCUMENT_META });
+        setPreviousEmployment(snapshot.previousEmployment);
         setEducationDetails(
-            savedData.educationDetails?.length
-                ? savedData.educationDetails
+            snapshot.educationDetails?.length
+                ? snapshot.educationDetails
                 : [
                       {
                           id: Date.now(),
@@ -902,6 +925,13 @@ export const Profile = () => {
 
     const handleEducationChange = (index, name, value) => {
         let finalValue = value;
+        if (name === 'marks') {
+            finalValue = String(value ?? '').replace(/[−–—]/g, '-');
+            setErrors((prev) => ({
+                ...prev,
+                [`education_${index}_marks`]: getNegativeEducationMarksError(finalValue),
+            }));
+        }
         if (name === 'institution' || name === 'university') {
             finalValue = String(value || '').slice(0, EDU_INST_UNIV_MAX_LEN);
         }
@@ -1131,16 +1161,14 @@ export const Profile = () => {
                     hasErrors = true;
                 }
             }
-            const marksStr = (edu.marks || '').toString().trim();
+            const marksStr = (edu.marks ?? '').toString().trim();
+            const negativeMarksError = getNegativeEducationMarksError(marksStr);
             if (!marksStr) {
                 sectionErrors[`${base}marks`] = 'Marks Percentage / CGPA is required.';
                 hasErrors = true;
-            } else {
-                const marksNum = parseFloat(marksStr);
-                if (!isNaN(marksNum) && marksNum > 100) {
-                    sectionErrors[`${base}marks`] = 'Marks Percentage cannot exceed 100.';
-                    hasErrors = true;
-                }
+            } else if (negativeMarksError) {
+                sectionErrors[`${base}marks`] = negativeMarksError;
+                hasErrors = true;
             }
         });
 
@@ -1173,8 +1201,8 @@ export const Profile = () => {
             case 'address':
                 setSavedData((prev) => ({
                     ...prev,
-                    currentAddress,
-                    permanentAddress,
+                    currentAddress: JSON.parse(JSON.stringify(currentAddress)),
+                    permanentAddress: JSON.parse(JSON.stringify(permanentAddress)),
                     sameAsCurrent,
                 }));
                 break;
@@ -1185,14 +1213,21 @@ export const Profile = () => {
                         ...prev.formData,
                         designation: formData.designation,
                     },
-                    previousEmployment,
+                    previousEmployment: JSON.parse(JSON.stringify(previousEmployment)),
                 }));
                 break;
             case 'documents':
-                setSavedData((prev) => ({ ...prev, files, documentMeta }));
+                setSavedData((prev) => ({
+                    ...prev,
+                    files: JSON.parse(JSON.stringify(files)),
+                    documentMeta: JSON.parse(JSON.stringify(documentMeta)),
+                }));
                 break;
             case 'education':
-                setSavedData((prev) => ({ ...prev, educationDetails }));
+                setSavedData((prev) => ({
+                    ...prev,
+                    educationDetails: JSON.parse(JSON.stringify(educationDetails)),
+                }));
                 break;
             default:
                 break;
@@ -1251,6 +1286,11 @@ export const Profile = () => {
             const ok = await saveSectionToBackend(sectionName);
             if (ok) {
                 applySectionSavedState(sectionName);
+                if (sectionName === 'personal') {
+                    updateDisplayName(formData.fullName);
+                    await refreshUserData({ force: true });
+                    updateDisplayName(formData.fullName);
+                }
                 if (sectionName === 'employment') {
                     await fetchProfile({ silent: true });
                 }
@@ -1265,6 +1305,17 @@ export const Profile = () => {
 
     const handleSectionUndo = (sectionName) => {
         const savedClone = JSON.parse(JSON.stringify(savedData));
+        const clearPrefixedErrors = (prefixes) => {
+            setErrors((prev) => {
+                const next = { ...prev };
+                Object.keys(next).forEach((key) => {
+                    if (prefixes.some((prefix) => key === prefix || key.startsWith(prefix))) {
+                        delete next[key];
+                    }
+                });
+                return next;
+            });
+        };
 
         switch (sectionName) {
             case 'personal':
@@ -1275,11 +1326,13 @@ export const Profile = () => {
                         return acc;
                     }, {})
                 }));
+                clearPrefixedErrors(PERSONAL_KEYS);
                 break;
             case 'address':
                 setCurrentAddress(savedClone.currentAddress);
                 setPermanentAddress(savedClone.permanentAddress);
                 setSameAsCurrent(savedClone.sameAsCurrent);
+                clearPrefixedErrors(['current', 'permanent']);
                 break;
             case 'employment':
                 setFormData(prev => ({
@@ -1290,13 +1343,24 @@ export const Profile = () => {
                     }, {})
                 }));
                 setPreviousEmployment(savedClone.previousEmployment);
+                clearPrefixedErrors(['designation', 'dateOfJoining_', 'dateOfLeaving_', 'companyName_', 'experienceYears_']);
                 break;
             case 'documents':
                 setFiles(savedClone.files);
                 setDocumentMeta(savedClone.documentMeta || { ...INITIAL_DOCUMENT_META });
+                setErrors((prev) => {
+                    const next = { ...prev };
+                    Object.keys(next).forEach((key) => {
+                        if (!key.startsWith('education_') && !PERSONAL_KEYS.includes(key)) delete next[key];
+                    });
+                    return next;
+                });
                 break;
             case 'education':
-                setEducationDetails(savedClone.educationDetails || []);
+                setEducationDetails(savedClone.educationDetails?.length
+                    ? savedClone.educationDetails
+                    : [{ id: Date.now(), qualification: '', institution: '', university: '', fromDate: '', toDate: '', marks: '', certificate: null }]);
+                clearPrefixedErrors(['education_']);
                 break;
             default:
                 break;

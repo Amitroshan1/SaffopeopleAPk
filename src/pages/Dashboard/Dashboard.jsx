@@ -30,6 +30,7 @@ import { formatDateDDMMYYYY } from "../../utils/dateFormat";
 import { fetchEmployeeHomepage, APP_SOFT_REFRESH_EVENT } from "../../utils/homepageApi";
 import { useUser } from "../../components/layout/UserContext";
 import { PolicyAckModal } from "../../components/PolicyAckModal";
+import { SeparationNoticeBar } from "../Separation/SeparationNoticeBar";
 const formatDate = (value) => formatDateDDMMYYYY(value, "N/A");
 
 const API_BASE_URL = "/api/auth";
@@ -449,6 +450,8 @@ export const Dashboard = () => {
     const [extendedHoursModalOpen, setExtendedHoursModalOpen] = useState(false);
     const [extendedHoursReason, setExtendedHoursReason] = useState("");
     const [leaveBalanceModalOpen, setLeaveBalanceModalOpen] = useState(false);
+    const [noticeInfo, setNoticeInfo] = useState(null);
+    const [revokingNotice, setRevokingNotice] = useState(false);
     useNativeModalBack(repeatPunchModalOpen, () => setRepeatPunchModalOpen(false));
     useNativeModalBack(extendedHoursModalOpen, () => setExtendedHoursModalOpen(false));
     useNativeModalBack(geoReasonModalOpen, () => setGeoReasonModalOpen(false));
@@ -515,6 +518,57 @@ export const Dashboard = () => {
         }
         return null;
     }, [applyHomepagePayload]);
+
+    const fetchNoticeCard = useCallback(async () => {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setNoticeInfo(null);
+            return;
+        }
+        try {
+            const response = await fetch('/api/leave/seperation', {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const json = await response.json().catch(() => ({}));
+            if (!response.ok || !json?.notice?.notice_active) {
+                setNoticeInfo(null);
+                return;
+            }
+            setNoticeInfo({
+                notice: json.notice,
+                status: json.resignation?.status || '',
+            });
+        } catch (err) {
+            console.error('Notice card fetch error:', err);
+        }
+    }, []);
+
+    const handleRevokeNotice = useCallback(async () => {
+        if (revokingNotice) return;
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const ok = window.confirm('Are you sure you want to revoke your resignation?');
+        if (!ok) return;
+        setRevokingNotice(true);
+        try {
+            const response = await fetch('/api/leave/seperation/revoke', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+            const json = await response.json().catch(() => ({}));
+            if (!response.ok || json.success === false) {
+                throw new Error(json.message || 'Failed to revoke resignation');
+            }
+            await fetchNoticeCard();
+        } catch (err) {
+            window.alert(err.message || 'Unable to revoke resignation');
+        } finally {
+            setRevokingNotice(false);
+        }
+    }, [fetchNoticeCard, revokingNotice]);
 
     useEffect(() => {
         punchDataRef.current = {
@@ -760,6 +814,7 @@ export const Dashboard = () => {
 
     useRefreshOnNavigate(() => {
         void fetchDashboardData(false);
+        void fetchNoticeCard();
         if (isIosNative) {
           void refreshLocation(false);
         }
@@ -768,13 +823,14 @@ export const Dashboard = () => {
     useEffect(() => {
         const onSoftRefresh = () => {
             void fetchDashboardData(false, { force: true });
+            void fetchNoticeCard();
             if (isIosNative) {
               void refreshLocation(false);
             }
         };
         window.addEventListener(APP_SOFT_REFRESH_EVENT, onSoftRefresh);
         return () => window.removeEventListener(APP_SOFT_REFRESH_EVENT, onSoftRefresh);
-    }, [fetchDashboardData, isIosNative, refreshLocation]);
+    }, [fetchDashboardData, fetchNoticeCard, isIosNative, refreshLocation]);
 
     useEffect(() => {
         const checkLocation = async () => {
@@ -1281,7 +1337,7 @@ export const Dashboard = () => {
                                     <MdBadge className="icon-white" size={22} />
                                 </div>
                                 <div className="profile-sheet__identity">
-                                    <h3 className="profile-sheet__id">{dynamicData.user.emp_id || 'N/A'}</h3>
+                                    <h3 className="profile-sheet__id">Empid : {dynamicData.user.emp_id || 'N/A'}</h3>
                                     <p className="profile-sheet__role">{dynamicData.employee?.emp_type || dynamicData.user?.emp_type || dynamicData.user?.department || 'Employee'}</p>
                                     <p className="profile-sheet__joined">Joined {dojFormatted}</p>
                                 </div>
@@ -1296,6 +1352,16 @@ export const Dashboard = () => {
                                 </div>
                             </div>
                         </div>
+                        {noticeInfo?.notice?.notice_active && (
+                            <div className="dashboard-notice-slot">
+                                <SeparationNoticeBar
+                                    notice={noticeInfo.notice}
+                                    status={noticeInfo.status}
+                                    onRevoke={handleRevokeNotice}
+                                    revoking={revokingNotice}
+                                />
+                            </div>
+                        )}
                         <div
                             className="card top-card simple-card leave-balance-card--clickable"
                             role="button"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { getNegativeEducationMarksError } from '../../../utils/profileUtils';
 import { GRADIENT_HEADER_STYLE } from '../../../utils/gradientStyles';
 import {AccordionCard} from '../AccordionCard';
 import {FileUpload} from '../FileUpload';
@@ -120,16 +121,22 @@ export const EducationSection = ({
                             />
                         </div>
 
+                        <div className="education-marks-field">
                         <Input
                             label="Marks Percentage / CGPA"
                             name={`marks_${index}`}
-                            value={edu.marks}
-                            onChange={(e) =>
-                                onChange(index, 'marks', e.target.value)
-                            }
+                            inputMode="decimal"
+                            value={String(edu.marks ?? '')}
+                            onChange={(e) => onChange(index, 'marks', e.target.value)}
                             isMandatory
-                            error={errors[`education_${index}_marks`]}
+                            error={getNegativeEducationMarksError(edu.marks) || errors[`education_${index}_marks`] || ''}
                         />
+                        {(getNegativeEducationMarksError(edu.marks) || errors[`education_${index}_marks`]) && (
+                            <p className="education-marks-error" role="alert">
+                                {getNegativeEducationMarksError(edu.marks) || errors[`education_${index}_marks`]}
+                            </p>
+                        )}
+                        </div>
 
                         <FileUpload
                             label="Upload Certificate"
