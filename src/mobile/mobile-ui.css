@@ -61,8 +61,24 @@ html.capacitor-native .header-container::before {
 }
 
 html.capacitor-native .home-scroll-area {
-  top: 0;
-  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  padding-block-start: max(var(--safe-top, 0px), env(safe-area-inset-top, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+html.capacitor-native .home-scroll-area > .index-container {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-block: auto;
+}
+
+html.capacitor-native .home-scroll-area .main-content {
+  padding-block: 2rem;
+}
+
+html.capacitor-native .home-scroll-area .hero-container {
+  margin-block-start: 0;
 }
 
 html.capacitor-native .content-area {
