@@ -1302,8 +1302,9 @@ export const Dashboard = () => {
     const _managerDept = dynamicData.user?.circle || "N/A"; 
     const userCircle = (dynamicData.user?.circle || '').trim().toUpperCase();
     const showWfhQuickAction = userCircle === "NHQ";
-    const myEmpId =
-        (dynamicData.user?.emp_id || dynamicData.user?.empId || dynamicData.employee?.emp_id || "").trim();
+    const myEmpId = [dynamicData.user?.emp_id, dynamicData.user?.empId, dynamicData.employee?.emp_id]
+        .map((id) => String(id ?? "").trim())
+        .find(Boolean);
 
     useEffect(() => {
         if (!leaveBalanceModalOpen) return undefined;
@@ -1337,7 +1338,7 @@ export const Dashboard = () => {
                                     <MdBadge className="icon-white" size={22} />
                                 </div>
                                 <div className="profile-sheet__identity">
-                                    <h3 className="profile-sheet__id">Empid : {dynamicData.user.emp_id || 'N/A'}</h3>
+                                    <h3 className="profile-sheet__id">Emp ID: {myEmpId ?? 'N/A'}</h3>
                                     <p className="profile-sheet__role">{dynamicData.employee?.emp_type || dynamicData.user?.emp_type || dynamicData.user?.department || 'Employee'}</p>
                                     <p className="profile-sheet__joined">Joined {dojFormatted}</p>
                                 </div>
