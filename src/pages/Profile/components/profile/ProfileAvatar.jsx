@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import AvatarEditor from 'react-avatar-editor';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { useDisplayPhotoSrc } from '../../../../hooks/useDisplayPhotoSrc';
+import { nativePlatform } from '../../../../mobile/native/platform';
 
 const FALLBACK_AVATAR =
     'data:image/svg+xml,' +
@@ -16,6 +18,8 @@ export const ProfileAvatar = ({ imageUrl, onImageChange }) => {
     const [image, setImage] = useState(imageUrl || '');
     const [isEditing, setIsEditing] = useState(false);
     const editorRef = useRef(null);
+    const fileInputRef = useRef(null);
+    const pickingRef = useRef(false);
     const photoSrc = useDisplayPhotoSrc(isEditing ? '' : imageUrl);
     const [photoBroken, setPhotoBroken] = useState(false);
 
@@ -32,6 +36,35 @@ export const ProfileAvatar = ({ imageUrl, onImageChange }) => {
 
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
     const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+    const handleChoosePhoto = async () => {
+        if (nativePlatform() !== 'android') {
+            fileInputRef.current?.click();
+            return;
+        }
+        if (pickingRef.current) return;
+        pickingRef.current = true;
+        try {
+            const photo = await Camera.getPhoto({
+                source: CameraSource.Prompt,
+                resultType: CameraResultType.DataUrl,
+                width: 1024,
+                height: 1024,
+                promptLabelHeader: 'Change profile photo',
+                promptLabelPhoto: 'Choose from gallery',
+                promptLabelPicture: 'Take photo',
+            });
+            if (!photo.dataUrl) throw new Error('No photo returned');
+            setImage(photo.dataUrl);
+            setIsEditing(true);
+        } catch (error) {
+            if (!/cancel/i.test(String(error?.message || ''))) {
+                onImageChange?.(null, 'Could not open the camera or gallery. Check app permissions and try again.');
+            }
+        } finally {
+            pickingRef.current = false;
+        }
+    };
+
 
     const handleFileChange = (e) => {
         const file = e.target.files[0];
@@ -98,7 +131,7 @@ export const ProfileAvatar = ({ imageUrl, onImageChange }) => {
             ) : (
                 <div 
                     className="avatar-wrapper" 
-                    onClick={() => document.getElementById('avatar-input').click()}
+                    onClick={handleChoosePhoto}
                     // 🛑 Ensure the cursor indicates it's clickable (for better UX)
                     style={{ cursor: 'pointer' }} 
                 >
@@ -111,8 +144,9 @@ export const ProfileAvatar = ({ imageUrl, onImageChange }) => {
                     <div className="avatar-overlay">Change</div>
                     <input
                         type="file"
-                        id="avatar-input"
+                        ref={fileInputRef}
                         accept="image/*"
+                        onClick={(event) => event.stopPropagation()}
                         onChange={handleFileChange}
                         style={{ display: 'none' }}
                     />

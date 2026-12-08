@@ -777,6 +777,10 @@ export const Dashboard = () => {
         return { ok: false, stale: true };
       }
       const denied = String(err?.message || "").toLowerCase().includes("permission");
+      const nativeCode = String(err?.code ?? "");
+      const gpsError = /^(?:OS-PLUG-GLOC-\d{4}|UNIMPLEMENTED|UNAVAILABLE)$/.test(nativeCode)
+        ? `Unable to get GPS right now. Tap refresh and try again. (${nativeCode})`
+        : "Unable to get GPS right now. Tap refresh and try again.";
       const keepLastFix =
         isNativeApp() &&
         Capacitor.getPlatform() === "ios" &&
@@ -792,7 +796,7 @@ export const Dashboard = () => {
           ...prev,
           error: denied
             ? "Location permission denied. Enable location to use Punch In/Out."
-            : "Unable to get GPS right now. Tap refresh and try again.",
+            : gpsError,
           isAvailable: false,
           isInRange: false,
         };
@@ -1338,7 +1342,7 @@ export const Dashboard = () => {
                                     <MdBadge className="icon-white" size={22} />
                                 </div>
                                 <div className="profile-sheet__identity">
-                                    <h3 className="profile-sheet__id">Emp ID: {myEmpId ?? 'N/A'}</h3>
+                                    <h3 className="profile-sheet__id">Emp Id: {myEmpId ?? 'N/A'}</h3>
                                     <p className="profile-sheet__role">{dynamicData.employee?.emp_type || dynamicData.user?.emp_type || dynamicData.user?.department || 'Employee'}</p>
                                     <p className="profile-sheet__joined">Joined {dojFormatted}</p>
                                 </div>

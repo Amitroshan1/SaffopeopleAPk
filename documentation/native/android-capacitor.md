@@ -36,7 +36,7 @@ Bump `versionCode` on every Play upload. Keep login UI **Version** text in sync 
 | Share APK | Copy `app-debug.apk` to e.g. `C:\Users\pc\Downloads\Saffo-People.apk` |
 | Play Store | Signed **AAB** via Android Studio + keystore |
 
-Env for mobile web assets: `.env.mobile` → `VITE_API_ORIGIN=https://solviotec.com`.
+Env for mobile web assets: `.env.mobile` → `VITE_API_ORIGIN=https://saffopeople.com`.
 
 ## JS native layer (`src/mobile/`)
 
@@ -49,7 +49,7 @@ Env for mobile web assets: `.env.mobile` → `VITE_API_ORIGIN=https://solviotec.
 | `native/nativeLocation.js` | Geolocation for punch |
 | `native/nativeDownload.js` | Filesystem + Share |
 | `native/NativeBackHandler.jsx` | Android back stack |
-| `native/nativeDeepLink.js` | `solviotec://` / https deep links |
+| `native/nativeDeepLink.js` | `https://saffopeople.com` deep links |
 | `native/nativePermissions.js` | Camera / files / location prompts |
 
 ## Product constraints (do not regress)

@@ -20,7 +20,7 @@ Guide for building **Saffo People** on iOS, uploading to **App Store Connect**, 
 | Marketing version | `1.0` (`MARKETING_VERSION`) |
 | Build number | `1` (`CURRENT_PROJECT_VERSION`) — **bump on every upload** |
 
-Env for mobile web assets: `.env.mobile` → `VITE_API_ORIGIN=https://solviotec.com`.
+Env for mobile web assets: `.env.mobile` → `VITE_API_ORIGIN=https://saffopeople.com`.
 
 ---
 

@@ -7,7 +7,7 @@
 **versionName:** `1.0.0`  
 **versionCode:** `3`  
 **Platform:** Android (Capacitor **8**)  
-**API:** Production — `https://solviotec.com`
+**API:** Production — `https://saffopeople.com`
 
 ### Requirements
 
@@ -54,7 +54,7 @@
 - Screen capture protection (`FLAG_SECURE`) on sensitive surfaces
 - Mobile-tuned header height
 - File download / share sheet support
-- Deep-link readiness for Solvio / solviotec hosts
+- Deep-link readiness for https://saffopeople.com
 - **My Assets** available as the native assets surface
 
 #### Manager / HR / IT / Admin

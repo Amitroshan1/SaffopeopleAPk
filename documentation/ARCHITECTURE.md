@@ -51,7 +51,7 @@ Public (no AppLayout auth chrome): `set-password`, `ex-employee-documents`, `ass
 
 On Capacitor:
 
-1. Rewrites `/api/...`, `/select_role`, `/static/...` → `https://solviotec.com...`
+1. Rewrites `/api/...`, `/select_role`, `/static/...` → `https://saffopeople.com...`
 2. Uses `CapacitorHttp` instead of WebView `fetch` (avoids CORS / FormData bugs)
 3. Serializes `FormData` with `dataType: 'formData'`
 4. Binary URLs matching `/download`, `/file/`, `/files/`, `/static/` return blobs

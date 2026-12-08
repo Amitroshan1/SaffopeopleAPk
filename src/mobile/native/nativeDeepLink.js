@@ -17,7 +17,7 @@ function navigateToPath(path) {
 }
 
 /**
- * Handles solviotec:// and https://solviotec.com deep links in the native shell.
+ * Handles app deep links, including https://saffopeople.com, in the native shell.
  * Hardware back is handled by NativeBackHandler (React Router navigate(-1)).
  */
 export function initNativeDeepLinks() {

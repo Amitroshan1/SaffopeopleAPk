@@ -43,7 +43,6 @@ async function getNativePositionOnce({ enableHighAccuracy, timeout, maximumAge }
 
 /**
  * iOS-only: coarse/fast first, then high accuracy, with retries.
- * Android keeps a single high-accuracy request (unchanged behavior).
  */
 async function getIosCoordinates(timeoutMs) {
   const attempts = [
@@ -85,11 +84,14 @@ export async function getCurrentCoordinates(options = {}) {
     return getIosCoordinates(timeout);
   }
 
-  const position = await Geolocation.getCurrentPosition({
-    enableHighAccuracy: true,
-    timeout,
-    maximumAge: 10000,
-  });
-
-  return toCoords(position);
+  const request = { enableHighAccuracy: true, timeout, maximumAge: 10000 };
+  try {
+    return await getNativePositionOnce(request);
+  } catch (error) {
+    // Retry transient Android provider failures once with the same accuracy setting.
+    if (error?.code !== 'OS-PLUG-GLOC-0002' && error?.code !== 'OS-PLUG-GLOC-0010') {
+      throw error;
+    }
+    return getNativePositionOnce({ ...request, timeout: Math.max(timeout, 15000) });
+  }
 }

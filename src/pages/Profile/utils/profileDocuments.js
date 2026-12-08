@@ -41,6 +41,21 @@ export function extensionForMime(mimeType) {
     return EXT_BY_MIME[String(mimeType || '').toLowerCase().split(';')[0]] || '';
 }
 
+export async function resolveDocumentMimeType(blob, extension) {
+    const declaredType = blob.type.split(';')[0].toLowerCase();
+    if (declaredType.startsWith('image/') || declaredType === 'application/pdf') return declaredType;
+
+    const bytes = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const header = String.fromCharCode(...bytes);
+    if (header.startsWith('%PDF-')) return 'application/pdf';
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+    if (header.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
+    if (header.startsWith('GIF87a') || header.startsWith('GIF89a')) return 'image/gif';
+    if (header.startsWith('RIFF') && header.slice(8) === 'WEBP') return 'image/webp';
+    if (header.startsWith('BM')) return 'image/bmp';
+    return documentMimeType(extension) || declaredType;
+}
+
 export async function fetchDocumentBlob(url) {
     const token = localStorage.getItem('token');
     const res = await fetch(url, {

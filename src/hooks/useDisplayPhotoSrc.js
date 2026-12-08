@@ -3,7 +3,7 @@ import { isNativeApp } from '../mobile/native/platform';
 
 /**
  * On the phone, <img> does not send the login token, so profile photos
- * from solviotec.com fail and the placeholder stays. Load them with fetch
+ * from saffopeople.com fail and the placeholder stays. Load them with fetch
  * (the native API shim attaches auth and returns the file).
  */
 export function useDisplayPhotoSrc(url) {

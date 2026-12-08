@@ -5,7 +5,7 @@ Onboarding guide for the **Saffo People** HRMS web app and Capacitor mobile shel
 **Project root:** `React/web-app` (or this repo root)  
 **Product name:** Saffo People  
 **App ID / Bundle ID:** `com.saffo.hrms`  
-**Production API:** `https://solviotec.com`  
+**Production API:** `https://saffopeople.com`\
 **Mobile shell:** Capacitor **8**  
 - **Android:** `versionCode` **3** / `versionName` **1.0.0** · minSdk **24** · targetSdk **36**  
 - **iOS:** `MARKETING_VERSION` **1.0** / build **1** · iOS **15+** · TestFlight via App Store Connect  
@@ -63,8 +63,8 @@ Browser / WebView
     → React 19 + Vite + React Router
     → fetch("/api/...") 
          · Web: Vite proxy / same-origin
-         · Native: mobileApiShim → CapacitorHttp → https://solviotec.com
-    → Backend (Solvio / solviotec.com)
+         · Native: mobileApiShim → CapacitorHttp → https://saffopeople.com
+    → Backend (saffopeople.com)
 ```
 
 Auth: JWT in `localStorage` (`token`), sent as `Authorization: Bearer <token>`.

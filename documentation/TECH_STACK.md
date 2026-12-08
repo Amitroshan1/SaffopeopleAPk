@@ -41,11 +41,11 @@ App id / name: see `capacitor.config.json` → `com.saffo.hrms` / **Saffo People
 
 | File | When used |
 |------|-----------|
-| `.env.mobile` | `npm run build:mobile` → `VITE_API_ORIGIN=https://solviotec.com` |
+| `.env.mobile` | `npm run build:mobile` → `VITE_API_ORIGIN=https://saffopeople.com` |
 | `.env.production` | Production web build |
 | (none / local) | `npm run dev` — relative `/api` via Vite proxy if configured |
 
-Native fallback if env missing: `mobileApiShim.js` defaults API origin to `https://solviotec.com`.
+Native fallback if env missing: `mobileApiShim.js` defaults API origin to `https://saffopeople.com`.
 
 ## Important source folders
 

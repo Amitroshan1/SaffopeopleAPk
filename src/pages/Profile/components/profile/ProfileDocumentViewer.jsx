@@ -4,17 +4,19 @@ import { toast } from 'react-toastify';
 import { profileFileContentUrl } from '../../utils/profileApi';
 import {
     documentExtension,
-    documentMimeType,
     extensionForMime,
     fetchDocumentBlob,
+    resolveDocumentMimeType,
 } from '../../utils/profileDocuments';
-import { saveBlobAsFile } from '../../../../mobile/native/nativeDownload';
+import { openUserDownload, saveBlobAsFile } from '../../../../mobile/native/nativeDownload';
 import { registerNativeBackHandler } from '../../../../mobile/native/nativeBackNavigation';
+import { nativePlatform } from '../../../../mobile/native/platform';
 
 async function saveDocument({ blob, fileName, mimeType }) {
-    const data = blob.type || !mimeType ? blob : new Blob([blob], { type: mimeType });
-    const { method } = await saveBlobAsFile(data, fileName, { source: 'profile', skipShare: true });
+    const data = !mimeType || blob.type === mimeType ? blob : blob.slice(0, blob.size, mimeType);
+    const { method, entry } = await saveBlobAsFile(data, fileName, { source: 'profile', skipShare: true });
     toast.success(method === 'native' ? `${fileName} saved to My Downloads` : `${fileName} downloaded`);
+    return { method, entry };
 }
 
 /**
@@ -49,13 +51,11 @@ export function useProfileDocumentOpener() {
         let ext = documentExtension(path);
         try {
             const blob = await fetchDocumentBlob(url);
-            const blobType = String(blob.type || '').split(';')[0];
-            const mimeType = (blobType && blobType !== 'application/octet-stream' ? blobType : '')
-                || documentMimeType(ext);
-            if (!ext) ext = extensionForMime(mimeType);
+            const mimeType = await resolveDocumentMimeType(blob, ext);
+            ext = extensionForMime(mimeType) || ext;
 
-            if (ext !== 'pdf' && mimeType.startsWith('image/')) {
-                const src = URL.createObjectURL(blob);
+            if (mimeType.startsWith('image/')) {
+                const src = URL.createObjectURL(blob.slice(0, blob.size, mimeType));
                 viewerSrcRef.current = src;
                 setViewer({
                     src,
@@ -64,11 +64,18 @@ export function useProfileDocumentOpener() {
                     fileName: `${baseName}.${ext || 'jpg'}`,
                 });
             } else {
-                await saveDocument({
+                const saved = await saveDocument({
                     blob,
                     mimeType: mimeType || 'application/pdf',
                     fileName: `${baseName}.${ext || 'pdf'}`,
                 });
+                if (nativePlatform() === 'android' && mimeType === 'application/pdf') {
+                    try {
+                        await openUserDownload(saved.entry);
+                    } catch {
+                        toast.info('Open the saved PDF from My Downloads with a PDF viewer.');
+                    }
+                }
             }
         } catch {
             toast.error('Could not open the document. Please try again.');
@@ -140,7 +147,7 @@ export function DocumentImageViewer({ viewer, onClose }) {
                 </div>
             </div>
             <div className="doc-viewer-body" onClick={onClose}>
-                <img src={viewer.src} alt={viewer.fileName} onClick={(e) => e.stopPropagation()} />
+                <img src={viewer.src} alt={viewer.fileName} onClick={(e) => e.stopPropagation()} onError={() => toast.error('Could not display the image. Try downloading it.')} />
             </div>
         </div>,
         document.body

@@ -214,8 +214,8 @@ export function installMobileApiShim() {
         (input instanceof Request ? input.method : 'GET') ||
         'GET'
       ).toUpperCase();
-      // The WebView origin is https://localhost. The test server only allows
-      // https://solviotec.com, so browser fetch is blocked. Native HTTP skips CORS.
+      // The WebView origin is https://localhost. The API host is
+      // https://saffopeople.com, so browser fetch is blocked. Native HTTP skips CORS.
       if (['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
         try {
           return await nativeApiFetch(String(resolved), input, init || {});

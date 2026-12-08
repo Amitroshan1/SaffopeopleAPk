@@ -37,7 +37,7 @@ npm run lint
 npm run build:mobile
 ```
 
-Uses Vite `--mode mobile` → loads `.env.mobile` (`VITE_API_ORIGIN=https://solviotec.com`). Output: `dist/`.
+Uses Vite `--mode mobile` → loads `.env.mobile` (`VITE_API_ORIGIN=https://saffopeople.com`). Output: `dist/`.
 
 ### 2) Sync into Android project
 
