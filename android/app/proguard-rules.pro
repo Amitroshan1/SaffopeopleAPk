@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The Android location flow passed with code rewrites disabled. Keep shrinking and obfuscation enabled.
+-dontoptimize
