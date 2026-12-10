@@ -100,7 +100,7 @@
 .request-compoff-expiry {
   margin: 0;
   font-size: 12px;
-  color: #9a3412;
+  color: #1e40af;
 }
 
 .request-compoff-expiry strong {
@@ -253,8 +253,8 @@
 }
 
 .badge-resignation {
-  background: #ffedd5;
-  color: #c2410c;
+  background: #e0e7ff;
+  color: #3730a3;
 }
 
 .badge-claim {

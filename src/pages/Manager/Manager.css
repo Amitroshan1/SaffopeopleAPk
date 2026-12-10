@@ -113,9 +113,9 @@
 }
 
 .manager-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   width: calc(100% + 32px);
   margin-left: -16px;
   margin-right: -16px;
@@ -123,38 +123,268 @@
 
 .manager-menu-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
+  min-height: 118px;
   width: 100%;
-  padding: 16px 16px 16px 18px;
-  border-radius: 12px;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
   box-shadow: none;
   cursor: pointer;
   text-align: left;
 }
 
-.manager-menu-card__label {
-  flex: 1;
+.manager-menu-card--wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 0;
+}
+
+.manager-menu-card--leave {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+.manager-menu-card--leave .manager-menu-card__icon { background: #2563eb; }
+.manager-menu-card--leave .manager-menu-card__label { color: #1e3a8a; }
+.manager-menu-card--leave .manager-menu-card__count { color: #2563eb; }
+
+.manager-menu-card--wfh {
+  background: #ccfbf1;
+  border-color: #5eead4;
+}
+.manager-menu-card--wfh .manager-menu-card__icon { background: #0f766e; }
+.manager-menu-card--wfh .manager-menu-card__label { color: #115e59; }
+.manager-menu-card--wfh .manager-menu-card__count { color: #0f766e; }
+
+.manager-menu-card--resignation {
+  background: #ede9fe;
+  border-color: #c4b5fd;
+}
+.manager-menu-card--resignation .manager-menu-card__icon { background: #7c3aed; }
+.manager-menu-card--resignation .manager-menu-card__label { color: #5b21b6; }
+.manager-menu-card--resignation .manager-menu-card__count { color: #7c3aed; }
+
+.manager-menu-card--probation {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+.manager-menu-card--probation .manager-menu-card__icon { background: #0284c7; }
+.manager-menu-card--probation .manager-menu-card__label { color: #075985; }
+.manager-menu-card--probation .manager-menu-card__count { color: #0284c7; }
+
+.manager-menu-card--attendanceChange {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+.manager-menu-card--attendanceChange .manager-menu-card__icon { background: #4f46e5; }
+.manager-menu-card--attendanceChange .manager-menu-card__label { color: #3730a3; }
+.manager-menu-card--attendanceChange .manager-menu-card__count { color: #4f46e5; }
+
+.manager-menu-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2563eb;
+  color: #fff;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.manager-menu-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
-  font-size: 1rem;
+}
+
+.manager-menu-card--wide .manager-menu-card__copy {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.manager-menu-card__label {
+  font-size: 0.95rem;
   font-weight: 700;
-  color: #9a3412;
+  color: #1e3a8a;
 }
 
 .manager-menu-card__count {
-  min-width: 28px;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: #ea580c;
-  text-align: right;
+  color: #2563eb;
+  line-height: 1;
 }
 
-.manager-menu-card__arrow {
+.manager-attendance-screen {
+  background: #f8fafc;
+  color: #111827;
+  color-scheme: light;
+}
+
+.app-layout > .content-area:has(.manager-attendance-screen) {
+  background: #f8fafc;
+  color-scheme: light;
+}
+
+.manager-attendance-title {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  color: #1e3a8a;
+}
+
+.manager-attendance-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.manager-attendance-group h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #1e40af;
+}
+
+.manager-attendance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+}
+
+.manager-attendance-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manager-attendance-card h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+.manager-attendance-card header span {
   flex-shrink: 0;
-  font-size: 14px;
-  color: #ea580c;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.manager-attendance-card--pending {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+.manager-attendance-card--pending header span {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.manager-attendance-card--approved {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.manager-attendance-card--approved header span {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.manager-attendance-meta,
+.manager-attendance-reason,
+.manager-attendance-note {
+  margin: 0;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.manager-attendance-error {
+  margin: 0 0 12px;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.manager-attendance-chips {
+  width: 100%;
+}
+
+.manager-attendance-chips button {
+  flex: 1;
+  text-align: center;
+}
+
+.manager-attendance-card--rejected {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.manager-attendance-card--rejected header span {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.manager-attendance-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.manager-attendance-approve,
+.manager-attendance-reject {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.manager-attendance-approve {
+  background: #16a34a;
+}
+
+.manager-attendance-reject {
+  background: #dc2626;
+}
+
+.manager-attendance-approve:disabled,
+.manager-attendance-reject:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.manager-attendance-reject-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #7f1d1d;
+}
+
+.manager-attendance-reject-note textarea {
+  min-height: 72px;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  padding: 8px;
+  font: inherit;
+  font-weight: 500;
+  color: #111827;
 }
 
 .manager-menu-back {
@@ -166,7 +396,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #ea580c;
+  color: #2563eb;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -204,8 +434,8 @@
 
 .manager-leaves-screen .request-card {
   position: relative;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
+  border: 1px solid #bfdbfe;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 72%);
   box-shadow: none;
 }
 
@@ -226,17 +456,17 @@
   margin: 0;
   padding: 28px 16px;
   border-radius: 14px;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
-  color: #9a3412;
+  border: 1px solid #bfdbfe;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 72%);
+  color: #1e3a8a;
   font-size: 0.95rem;
   font-weight: 600;
   text-align: center;
 }
 
 .manager-leaves-screen .request-card--pending {
-  border-color: #fdba74;
-  background: linear-gradient(180deg, #ffedd5 0%, #ffffff 78%);
+  border-color: #93c5fd;
+  background: linear-gradient(180deg, #dbeafe 0%, #ffffff 78%);
 }
 
 .manager-leaves-screen .request-card--approved {
@@ -252,8 +482,8 @@
 .manager-leaves-screen .manager-probation-card {
   position: relative;
   border-radius: 14px;
-  border: 1px solid #fed7aa;
-  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
+  border: 1px solid #bfdbfe;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 72%);
   padding-top: 36px;
 }
 
@@ -358,26 +588,127 @@
   color: #fff;
 }
 
-.manager-status-filters--orange button {
-  background: #ffedd5;
-  color: #9a3412;
+.manager-status-filters--orange {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  flex-wrap: nowrap;
 }
 
-.manager-status-filters--orange button.active {
-  background: #ea580c;
+.manager-status-filters--orange button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #1e40af;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.manager-status-filters--orange button:hover {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.manager-status-filters--orange button.active,
+.manager-status-filters--orange button.active:hover {
+  background: #2563eb;
   color: #fff;
+}
+
+.manager-tone-leave .manager-menu-back { color: #2563eb; }
+.manager-tone-wfh .manager-menu-back { color: #0f766e; }
+.manager-tone-resignation .manager-menu-back { color: #7c3aed; }
+.manager-tone-probation .manager-menu-back { color: #0284c7; }
+.manager-tone-attendance .manager-menu-back { color: #4f46e5; }
+
+.manager-tone-wfh .manager-status-filters--orange {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+.manager-tone-wfh .manager-status-filters--orange button { color: #115e59; }
+.manager-tone-wfh .manager-status-filters--orange button:hover { background: #ccfbf1; color: #115e59; }
+.manager-tone-wfh .manager-status-filters--orange button.active,
+.manager-tone-wfh .manager-status-filters--orange button.active:hover { background: #0f766e; color: #fff; }
+
+.manager-tone-resignation .manager-status-filters--orange {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+.manager-tone-resignation .manager-status-filters--orange button { color: #5b21b6; }
+.manager-tone-resignation .manager-status-filters--orange button:hover { background: #ede9fe; color: #5b21b6; }
+.manager-tone-resignation .manager-status-filters--orange button.active,
+.manager-tone-resignation .manager-status-filters--orange button.active:hover { background: #7c3aed; color: #fff; }
+
+.manager-tone-probation .manager-status-filters--orange {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+.manager-tone-probation .manager-status-filters--orange button { color: #075985; }
+.manager-tone-probation .manager-status-filters--orange button:hover { background: #e0f2fe; color: #075985; }
+.manager-tone-probation .manager-status-filters--orange button.active,
+.manager-tone-probation .manager-status-filters--orange button.active:hover { background: #0284c7; color: #fff; }
+
+.manager-tone-attendance .manager-status-filters--orange {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+.manager-tone-attendance .manager-status-filters--orange button { color: #3730a3; }
+.manager-tone-attendance .manager-status-filters--orange button:hover { background: #e0e7ff; color: #3730a3; }
+.manager-tone-attendance .manager-status-filters--orange button.active,
+.manager-tone-attendance .manager-status-filters--orange button.active:hover { background: #4f46e5; color: #fff; }
+.manager-tone-attendance .manager-attendance-title,
+.manager-tone-attendance .manager-attendance-group h3 { color: #3730a3; }
+
+.manager-tone-wfh .request-card,
+.manager-tone-wfh .manager-leaves-empty {
+  border-color: #5eead4;
+  background: linear-gradient(180deg, #ccfbf1 0%, #ffffff 72%);
+}
+.manager-tone-wfh .request-card--pending {
+  border-color: #2dd4bf;
+  background: linear-gradient(180deg, #99f6e4 0%, #ffffff 78%);
+}
+.manager-tone-resignation .request-card,
+.manager-tone-resignation .manager-leaves-empty,
+.manager-tone-resignation .manager-probation-card {
+  border-color: #c4b5fd;
+  background: linear-gradient(180deg, #ede9fe 0%, #ffffff 72%);
+}
+.manager-tone-resignation .request-card--pending {
+  border-color: #a78bfa;
+  background: linear-gradient(180deg, #ddd6fe 0%, #ffffff 78%);
+}
+.manager-tone-probation .request-card,
+.manager-tone-probation .manager-leaves-empty,
+.manager-tone-probation .manager-probation-card {
+  border-color: #7dd3fc;
+  background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 72%);
+}
+.manager-tone-probation .request-card--pending {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #bae6fd 0%, #ffffff 78%);
 }
 
 .manager-leaves-screen .manager-status-filters button {
   flex: 1;
   text-align: center;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  padding: 10px 12px;
+  padding: 10px 8px;
 }
 
 .manager-leaves-screen .manager-status-filters {
-  gap: 16px;
+  gap: 4px;
 }
 
 .manager-tab-content {

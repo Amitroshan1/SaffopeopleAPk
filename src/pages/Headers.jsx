@@ -164,6 +164,7 @@ const getPageInfo = (pathname, firstName) => {
         '/dashboard': { title: `Welcome, ${firstName}!`, subtitle: "Overview", isDashboard: true },
         '/news-feed': { title: 'News Feed', subtitle: 'Announcements, birthdays and updates' },
         '/attendance': { title: 'Attendance', subtitle: 'Manage records' },
+        '/attendance/change-requests': { title: 'Attendance', subtitle: 'Manage records' },
         '/leaves': { title: 'Leaves', subtitle: 'Apply/Check balance' },
         '/leaves/apply': { title: 'Apply for Leave', subtitle: 'Submit a new leave request' },
         '/leaves/comp-off': { title: 'Comp Off Details', subtitle: 'Credits, expiry and usage history' },
@@ -195,6 +196,7 @@ const getPageInfo = (pathname, firstName) => {
         '/manager/wfh': { title: 'Manager Panel', subtitle: 'Team Management' },
         '/manager/resignation': { title: 'Manager Panel', subtitle: 'Team Management' },
         '/manager/probation': { title: 'Manager Panel', subtitle: 'Team Management' },
+        '/manager/attendance': { title: 'Manager Panel', subtitle: 'Team Management' },
         '/manager/performance-reviews': { title: 'Performance Review Queue', subtitle: 'Review team self-assessments' },
         '/it': { title: DEPARTMENT_TITLES.it, subtitle: 'System Administration & Support' },
         '/change-password': { title: 'Change Password', subtitle: '' },
@@ -203,6 +205,14 @@ const getPageInfo = (pathname, firstName) => {
     };
 
     if (pathMap[normalizedPath]) return pathMap[normalizedPath];
+
+    if (/^\/leaves\/[^/]+\/change$/.test(normalizedPath) || /^\/leaves\/[^/]+$/.test(normalizedPath)) {
+        return { title: 'Leaves', subtitle: 'Apply/Check balance' };
+    }
+
+    if (/^\/wfh\/[^/]+\/convert$/.test(normalizedPath) || /^\/wfh\/[^/]+$/.test(normalizedPath)) {
+        return { title: 'Work From Home', subtitle: 'WFH requests and approvals' };
+    }
 
     if (normalizedPath.startsWith("/it/")) {
         return { title: DEPARTMENT_TITLES.it, subtitle: "System Administration & Support" };
@@ -277,7 +287,7 @@ export const Headers = ({ username, role, profilePic, hasManagerAccess, user }) 
     const title = forceAdminManagementTitle
         ? DEPARTMENT_TITLES.admin
         : pageInfo.title;
-    const managerLeavesOpen = ["/manager", "/manager/leaves", "/manager/wfh", "/manager/resignation", "/manager/probation"].includes(pathLower);
+    const managerLeavesOpen = ["/manager", "/manager/leaves", "/manager/wfh", "/manager/resignation", "/manager/probation", "/manager/attendance"].includes(pathLower);
     const { subtitle, isDashboard } = pageInfo;
 
     // Map role variations to standardized format and route. Uses emp_type, designation, department, etc.

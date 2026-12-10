@@ -3,11 +3,11 @@ import { checkPlayForceUpdate } from './forceUpdate.js';
 import { ForceUpdateScreen } from './ForceUpdateScreen.jsx';
 
 /**
- * On Android native launch, blocks the app when Play reports an Immediate Update.
- * Children render only after the check finishes (or when no update is required).
+ * Login and the rest of the app show immediately.
+ * The Play update check runs in the background. If an immediate update is
+ * required, the update screen replaces the app after Play answers.
  */
 export function ForceUpdateGate({ children }) {
-  const [checking, setChecking] = useState(true);
   const [needsUpdate, setNeedsUpdate] = useState(false);
 
   useEffect(() => {
@@ -17,17 +17,12 @@ export function ForceUpdateGate({ children }) {
       const { needsUpdate: required } = await checkPlayForceUpdate();
       if (cancelled) return;
       setNeedsUpdate(required);
-      setChecking(false);
     })();
 
     return () => {
       cancelled = true;
     };
   }, []);
-
-  if (checking) {
-    return null;
-  }
 
   if (needsUpdate) {
     return <ForceUpdateScreen />;

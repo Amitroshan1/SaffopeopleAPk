@@ -270,7 +270,7 @@ export const HeroSection = () => {
               </button>
             )}
           </div>
-          <p className="login-version">Version 3.0.2</p>
+          <p className="login-version">Version 3.0.3</p>
         </div>
       </main>
     </div>

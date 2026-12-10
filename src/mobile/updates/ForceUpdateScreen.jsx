@@ -35,7 +35,7 @@ export function ForceUpdateScreen() {
           Update required
         </h1>
         <p className="force-update-message">
-          A new version of HRMS is available. Please update the app to continue using attendance and other features.
+          A new version of Saffo People is available. Update the app to continue.
         </p>
         {error ? <p className="force-update-error">{error}</p> : null}
         <button
@@ -46,7 +46,6 @@ export function ForceUpdateScreen() {
         >
           {busy ? 'Starting update…' : 'Update Now'}
         </button>
-        <p className="force-update-note">A mandatory update is required to continue.</p>
       </div>
     </div>
   );

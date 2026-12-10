@@ -158,6 +158,7 @@
 
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Toast } from './ui/Toast';
 import './Wfh.css';
 import { useRefreshOnNavigate } from '../../hooks/useRefreshOnNavigate';
@@ -166,12 +167,12 @@ import { formatDate } from '../../utils/dateFormat';
 const API_BASE_URL = "/api/leave";
 
 export const Wfh = () => {
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([]);
   const [form, setForm] = useState({ from: '', to: '', reason: '' });
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [cancellingId, setCancellingId] = useState(null);
 
   const today = new Date().toISOString().split('T')[0];
   const isFormValid = form.from !== '' && form.to !== '' && form.reason.trim().length > 0;
@@ -262,37 +263,6 @@ export const Wfh = () => {
     }
   };
 
-  const handleCancelWfh = async (req) => {
-    if (!req?.id || req.status !== 'Pending') return;
-    if (!window.confirm('Cancel this pending WFH request?')) return;
-
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setToast({ show: true, message: 'Please log in to cancel WFH request', type: 'error' });
-      return;
-    }
-
-    setCancellingId(req.id);
-    try {
-      const res = await fetch(`${API_BASE_URL}/wfh/${req.id}/cancel`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) {
-        setToast({ show: true, message: json.message || 'Failed to cancel WFH request', type: 'error' });
-        return;
-      }
-      setToast({ show: true, message: 'WFH request cancelled.', type: 'success' });
-      await fetchWfhRequests();
-      window.dispatchEvent(new CustomEvent('wfhApplied'));
-    } catch (err) {
-      setToast({ show: true, message: err.message || 'Network error', type: 'error' });
-    } finally {
-      setCancellingId(null);
-    }
-  };
-
   return (
     <div className="wfh-dashboard-container">
       {toast.show && (
@@ -362,28 +332,23 @@ export const Wfh = () => {
               <tr>
                 <th>From Date</th>
                 <th>To Date</th>
-                <th>Reason</th>
-                <th>Applied On</th>
                 <th>Status</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="wfh-empty-state">Loading...</td>
+                  <td colSpan="3" className="wfh-empty-state">Loading...</td>
                 </tr>
               ) : requests.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="wfh-empty-state">No WFH requests found.</td>
+                  <td colSpan="3" className="wfh-empty-state">No WFH requests found.</td>
                 </tr>
               ) : (
                 requests.map(req => (
                   <tr key={req.id}>
                     <td data-label="From Date">{formatDate(req.start_date)}</td>
                     <td data-label="To Date">{formatDate(req.end_date)}</td>
-                    <td data-label="Reason">{req.reason}</td>
-                    <td data-label="Applied On">{formatDate(req.created_at)}</td>
                     <td data-label="Status">
                       <span className={['pending','approved','rejected','cancelled'].includes((req.status || 'pending').toLowerCase()) 
                         ? `wfh-badge wfh-badge-${(req.status || 'pending').toLowerCase()}` 
@@ -391,19 +356,27 @@ export const Wfh = () => {
                         {req.status || 'Pending'}
                       </span>
                     </td>
-                    <td data-label="Actions" className="wfh-actions-col">
-                      {req.status === 'Pending' ? (
+                    <td className="wfh-actions">
+                      <div className="wfh-card-buttons">
                         <button
                           type="button"
-                          className="wfh-cancel-btn"
-                          onClick={() => handleCancelWfh(req)}
-                          disabled={cancellingId === req.id}
+                          className="wfh-view-btn"
+                          onClick={() => navigate(`/wfh/${req.id}`)}
                         >
-                          {cancellingId === req.id ? 'Cancelling...' : 'Cancel'}
+                          View details
                         </button>
-                      ) : (
-                        '—'
-                      )}
+                        {req.status === 'Approved' ? (
+                          <button
+                            type="button"
+                            className="wfh-convert-btn"
+                            onClick={() => navigate(`/wfh/${req.id}/convert`, {
+                              state: { from: req.start_date, to: req.end_date },
+                            })}
+                          >
+                            Convert to Leave
+                          </button>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))

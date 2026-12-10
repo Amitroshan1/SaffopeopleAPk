@@ -474,7 +474,6 @@ export const Leaves= () => {
                                     <th>TO</th>
                                     <th>PAID DAYS</th>
                                     <th>UNPAID LEAVE DAYS</th>
-                                    <th>REASON</th>
                                     <th>STATUS</th>
                                     <th>ACTIONS</th>
                                 </tr>
@@ -492,10 +491,27 @@ export const Leaves= () => {
                                         <td data-label="To">{formatDate(request.to)}</td>
                                         <td data-label="Paid days" className="days-col paid-days-col">{formatLeaveDays(request.paidDays)}</td>
                                         <td data-label="Unpaid days" className="days-col unpaid-days-col">{formatLeaveDays(request.unpaidDays)}</td>
-                                        <td data-label="Reason" className="reason-col leave-card-reason" title={request.reason}>
-                                            <span>{request.reason || "—"}</span>
-                                        </td>
-                                        <td data-label="Action" className={`leave-actions-col leave-card-action${request.status === "Pending" ? "" : " leave-card-action--empty"}`}>
+                                        <td data-label="Action" className="leave-actions-col leave-card-action">
+                                            <div className="leave-card-buttons">
+                                                <button
+                                                    type="button"
+                                                    className="leave-view-btn"
+                                                    onClick={() => navigate(`/leaves/${request.id}`)}
+                                                >
+                                                    View details
+                                                </button>
+                                                {["Pending", "L1 Approved", "Approved"].includes(request.status) ? (
+                                                    <button
+                                                        type="button"
+                                                        className="leave-change-btn"
+                                                        onClick={() => navigate(`/leaves/${request.id}/change`, {
+                                                            state: { from: request.from, to: request.to },
+                                                        })}
+                                                    >
+                                                        Request change
+                                                    </button>
+                                                ) : null}
+                                            </div>
                                             {request.status === "Pending" ? (
                                                 <button
                                                     type="button"
@@ -505,9 +521,7 @@ export const Leaves= () => {
                                                 >
                                                     {cancellingId === request.id ? "Cancelling..." : "Cancel"}
                                                 </button>
-                                            ) : (
-                                                "—"
-                                            )}
+                                            ) : null}
                                         </td>
                                     </tr>
                                 ))}

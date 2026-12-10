@@ -9,11 +9,11 @@
   margin-left: -16px;
   margin-right: -16px;
   border-radius: 12px;
-  border: 1px solid #fed7aa;
+  border: 1px solid #bfdbfe;
   box-sizing: border-box;
   position: relative;
-  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
-  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 72%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
   overflow: hidden;
 }
 
@@ -25,7 +25,7 @@
   bottom: 0;
   width: 4px;
   border-radius: 12px 0 0 12px;
-  background: linear-gradient(180deg, #ea580c 0%, #f59e0b 100%);
+  background: #2563eb;
 }
 
 .manager-profile-card--loading {
@@ -50,7 +50,7 @@
 }
 
 .manager-profile-card__photo--skeleton {
-  background: linear-gradient(90deg, #ffedd5 25%, #fdba74 50%, #ffedd5 75%);
+  background: linear-gradient(90deg, #dbeafe 25%, #93c5fd 50%, #dbeafe 75%);
   background-size: 200% 100%;
   animation: manager-profile-skeleton 1.2s ease-in-out infinite;
 }
@@ -74,7 +74,7 @@
 .manager-profile-card__role {
   margin: 1px 0 0;
   font-size: 0.78rem;
-  color: #9a3412;
+  color: #1e40af;
 }
 
 .manager-profile-card__contact,
@@ -89,7 +89,7 @@
 }
 
 .manager-profile-card__line span {
-  color: #c2410c;
+  color: #2563eb;
   font-weight: 600;
   margin-right: 4px;
 }
@@ -108,7 +108,7 @@
   min-width: 0;
   padding: 10px;
   border-radius: 12px;
-  background: #fff7ed;
+  background: #eff6ff;
 }
 
 .manager-profile-card__fact--wide {
@@ -120,7 +120,7 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #c2410c;
+  color: #2563eb;
 }
 
 .manager-profile-card__fact strong {
@@ -148,7 +148,7 @@
 .manager-profile-card__skeleton-line {
   height: 14px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #ffedd5 25%, #fdba74 50%, #ffedd5 75%);
+  background: linear-gradient(90deg, #dbeafe 25%, #93c5fd 50%, #dbeafe 75%);
   background-size: 200% 100%;
   animation: manager-profile-skeleton 1.2s ease-in-out infinite;
 }

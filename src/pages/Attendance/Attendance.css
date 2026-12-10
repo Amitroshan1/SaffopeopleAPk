@@ -290,7 +290,22 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.attendance-change-request-btn {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #0f766e;
+  border-radius: 12px;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .dropdowns-group {

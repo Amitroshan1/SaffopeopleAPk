@@ -500,24 +500,68 @@
 }
 
 .leave-actions-col {
+  white-space: normal;
+}
+
+.leave-card-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.leave-card-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.leave-card-buttons .leave-view-btn:only-child {
+  grid-column: 1 / -1;
+}
+
+.leave-view-btn,
+.leave-change-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.leave-view-btn {
+  border: 1px solid #99f6e4;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.leave-change-btn {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
 .leave-cancel-btn {
-  padding: 6px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
-  color: #b91c1c;
-  font-size: 0.8rem;
-  font-weight: 600;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .leave-cancel-btn:hover:not(:disabled) {
-  background: #fef2f2;
-  border-color: #fca5a5;
+  background: #b91c1c;
 }
 
 .leave-cancel-btn:disabled {
@@ -950,7 +994,6 @@ input[type="date"] {
       "type status"
       "from to"
       "paid unpaid"
-      "reason reason"
       "action action";
     gap: 12px 16px;
     width: 100%;
@@ -966,21 +1009,50 @@ input[type="date"] {
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 18px rgba(15, 23, 42, 0.04);
   }
 
+  .leave-request-card--pending {
+    background: #fffbeb;
+    border-color: #fcd34d;
+  }
+
+  .leave-request-card--approved {
+    background: #ffffff;
+    border-color: #bfdbfe;
+  }
+
+  .leave-request-card--rejected {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  .leave-request-card--cancelled {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
   .leave-request-card::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 14px;
-    bottom: 14px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    border-radius: 0;
     background: #94a3b8;
   }
 
-  .leave-request-card--approved::before { background: #10b981; }
+  .leave-request-card--approved::before { background: #2563eb; }
   .leave-request-card--pending::before { background: #f59e0b; }
   .leave-request-card--rejected::before { background: #ef4444; }
   .leave-request-card--cancelled::before { background: #94a3b8; }
+
+  .leave-request-card .paid-days-col {
+    color: #111827;
+  }
+
+  .leave-request-card .status-approved {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+  }
 
   .leave-request-card td {
     display: flex;
@@ -1073,21 +1145,29 @@ input[type="date"] {
     color: #334155;
   }
 
-  .leave-card-action {
+  .leave-request-card td.leave-card-action {
     grid-area: action;
-    align-items: flex-end;
-    margin-top: -4px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
   }
 
-  .leave-card-action--empty {
-    display: none !important;
+  .leave-card-action::before {
+    display: none;
   }
 
   .leave-card-action .leave-cancel-btn {
-    width: auto;
-    min-height: 34px;
-    padding: 6px 14px;
-    border-radius: 999px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #dc2626;
+    color: #fff;
     font-size: 13px;
   }
 

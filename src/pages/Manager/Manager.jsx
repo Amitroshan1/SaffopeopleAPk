@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaChevronLeft, FaCalendarAlt, FaHome, FaDoorOpen, FaUserClock, FaClipboardList } from "react-icons/fa";
 import { ManagerTeamAttendance } from "./ManagerTeamAttendance";
 import { ManagerProfileCard } from "./comps/ManagerProfileCard/ManagerProfileCard";
 import { fetchPendingCounts, fetchManagerProfile, fetchProbationReviewsDue } from "./api";
@@ -14,10 +14,11 @@ const MENU_VIEW = "menu";
 const MANAGER_TABS = [MENU_VIEW, "attendance"];
 
 const MENU_CARDS = [
-  { key: "leave", label: "Leaves", countKey: "leave" },
-  { key: "wfh", label: "Work From Home", countKey: "wfh" },
-  { key: "resignation", label: "Resignation", countKey: "resignation" },
-  { key: "probation", label: "Probation", countKey: "probation" },
+  { key: "leave", label: "Leaves", countKey: "leave", icon: FaCalendarAlt },
+  { key: "wfh", label: "Work From Home", countKey: "wfh", icon: FaHome },
+  { key: "resignation", label: "Resignation", countKey: "resignation", icon: FaDoorOpen },
+  { key: "probation", label: "Probation", countKey: "probation", icon: FaUserClock },
+  { key: "attendanceChange", label: "Attendance change", countKey: "attendanceChange", icon: FaClipboardList, wide: true },
 ];
 
 const MENU_ROUTES = {
@@ -25,6 +26,7 @@ const MENU_ROUTES = {
   wfh: "/manager/wfh",
   resignation: "/manager/resignation",
   probation: "/manager/probation",
+  attendanceChange: "/manager/attendance",
 };
 const ATTENDANCE_TAB = { key: "attendance", label: "Attendance", countKey: "attendance" };
 
@@ -48,6 +50,7 @@ export const Manager = () => {
     noc: 0,
   });
   const [probationCount, setProbationCount] = useState(0);
+  const [attendanceChangeCount, setAttendanceChangeCount] = useState(0);
   const [managerProfile, setManagerProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -106,11 +109,25 @@ export const Manager = () => {
       }
     };
     loadProbation();
+    const loadAttendanceChanges = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const response = await fetch('/api/attendance-changes/manager?status=Pending', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = await response.json().catch(() => ({}));
+        if (isMounted) setAttendanceChangeCount(Array.isArray(data.requests) ? data.requests.length : 0);
+      } catch {
+        if (isMounted) setAttendanceChangeCount(0);
+      }
+    };
+    loadAttendanceChanges();
     return () => { isMounted = false; };
   }, []);
 
   const getCount = (countKey) => {
     if (countKey === "probation") return probationCount;
+    if (countKey === "attendanceChange") return attendanceChangeCount;
     if (countKey === "attendance") return 0;
     return counts[countKey] ?? 0;
   };
@@ -123,18 +140,23 @@ export const Manager = () => {
 
       {showMenu ? (
         <div className="manager-menu">
-          {MENU_CARDS.map((card) => (
-            <button
-              key={card.key}
-              type="button"
-              className="manager-menu-card"
-              onClick={() => navigate(MENU_ROUTES[card.key])}
-            >
-              <span className="manager-menu-card__label">{card.label}</span>
-              <span className="manager-menu-card__count">{getCount(card.countKey)}</span>
-              <FaChevronRight className="manager-menu-card__arrow" aria-hidden="true" />
-            </button>
-          ))}
+          {MENU_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                className={`manager-menu-card manager-menu-card--${card.key}${card.wide ? " manager-menu-card--wide" : ""}`}
+                onClick={() => navigate(MENU_ROUTES[card.key])}
+              >
+                <span className="manager-menu-card__icon" aria-hidden="true"><Icon /></span>
+                <span className="manager-menu-card__copy">
+                  <span className="manager-menu-card__label">{card.label}</span>
+                  <span className="manager-menu-card__count">{getCount(card.countKey)}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       ) : (
         <>

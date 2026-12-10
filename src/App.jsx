@@ -5,7 +5,9 @@ import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import { ScrollToTop } from "./components/layout/ScrollToTop";
 import { NativeBackHandler } from "./mobile/native/NativeBackHandler";
 import { Attendance } from "./pages/Attendance/Attendance";
+import { AttendanceChangeRequest } from "./pages/Attendance/AttendanceChangeRequest";
 import { Wfh } from "./pages/Wfh/Wfh";
+import { WfhConvertToLeave } from "./pages/Wfh/WfhConvertToLeave";
 import { Salary } from "./pages/Salary/Salary";
 import { Payslip } from "./pages/Payslip/Payslip";
 import { EmployeeForm16 } from "./pages/Payslip/EmployeeForm16";
@@ -15,6 +17,8 @@ import { TaxDeclarationFinalProof } from "./pages/TaxDeclaration/TaxDeclarationF
 import { TaxDeclarationHistory } from "./pages/TaxDeclaration/TaxDeclarationHistory";
 import { TaxDeclarationHistoryDetail } from "./pages/TaxDeclaration/TaxDeclarationHistoryDetail";
 import { Leaves } from "./pages/Leaves/Leaves";
+import { LeaveRequestDetails, WfhRequestDetails } from "./pages/Leaves/LeaveRequestDetails";
+import { LeaveChangeRequest } from "./pages/Leaves/LeaveChangeRequest";
 import { ApplyLeavePage } from "./pages/Leaves/ApplyLeavePage";
 import { NewsFeedPage } from "./pages/NewsFeed/NewsFeedPage";
 import { CompOffLedger } from "./pages/Leaves/CompOffLedger";
@@ -39,6 +43,7 @@ import { ManagerLeaves } from "./pages/Manager/ManagerLeaves";
 import { ManagerWfh } from "./pages/Manager/ManagerWfh";
 import { ManagerResignation } from "./pages/Manager/ManagerResignation";
 import { ManagerProbation } from "./pages/Manager/ManagerProbation";
+import { ManagerAttendance } from "./pages/Manager/ManagerAttendance";
 import { ITPanel } from "./pages/IT/ITPanel";
 import ArchiveEmployees from "./pages/HR/Archive/Archive";
 import ArchiveEmployeeDetails from "./pages/HR/Archive/ArchiveEmployeeDetails";
@@ -134,6 +139,7 @@ export const App = () => {
         { path: "dashboard",                       element: <Dashboard /> },
         { path: "news-feed",                       element: <NewsFeedPage /> },
         { path: "attendance",                      element: <Attendance /> },
+        { path: "attendance/change-requests",      element: <AttendanceChangeRequest /> },
         { path: "salary",                          element: <Salary /> },
         { path: "payslip",                         element: <SensitiveDataGate><Payslip /></SensitiveDataGate> },
         { path: "tax-declaration",                 element: <SensitiveDataGate><TaxDeclaration /></SensitiveDataGate> },
@@ -145,6 +151,8 @@ export const App = () => {
         { path: "leaves",                          element: <Leaves /> },
         { path: "leaves/apply",                    element: <ApplyLeavePage /> },
         { path: "leaves/comp-off",                 element: <CompOffLedger /> },
+        { path: "leaves/:requestId/change",        element: <LeaveChangeRequest /> },
+        { path: "leaves/:requestId",               element: <LeaveRequestDetails /> },
         { path: "profile",                         element: <Profile /> },
         { path: "settings",                        element: <Settings /> },
         { path: "downloads",                       element: <Downloads /> },
@@ -155,6 +163,8 @@ export const App = () => {
         { path: "separation",                      element: <Separation /> },
         { path: "noc-application",                 element: <NocApplication /> },
         { path: "wfh",                             element: <Wfh /> },
+        { path: "wfh/:requestId/convert",          element: <WfhConvertToLeave /> },
+        { path: "wfh/:requestId",                  element: <WfhRequestDetails /> },
         { path: "performance",                     element: <EmployeePerformance /> },
         { path: "holiday-calendar",                element: <HolidayCalendarUser /> },
         { path: "account",                         element: <Account /> },
@@ -181,6 +191,7 @@ export const App = () => {
         { path: "manager/wfh",                     element: <ManagerWfh /> },
         { path: "manager/resignation",             element: <ManagerResignation /> },
         { path: "manager/probation",               element: <ManagerProbation /> },
+        { path: "manager/attendance",              element: <ManagerAttendance /> },
         { path: "manager/claims/:claimId",         element: <ManagerClaimDetails /> },
         { path: "manager/performance-reviews",     element: <ManagerPerformanceReviews /> },
         { path: "it",                              element: <ITPanel /> },

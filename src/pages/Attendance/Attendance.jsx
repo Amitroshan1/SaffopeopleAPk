@@ -262,6 +262,7 @@
 // src/pages/Attendance/Attendance.jsx - CORRECTED WITH CUSTOM DROPDOWN
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MdOutlineWatchLater } from 'react-icons/md';
 import { FiArrowRight, FiDownload, FiChevronDown, FiCalendar } from 'react-icons/fi';
 
@@ -512,7 +513,7 @@ const DayDetailPopup = ({ item, monthName, year, onClose }) => {
 };
 
 export const Attendance = () => {
-    
+    const navigate = useNavigate();
     const [data, setData] = useState(INITIAL_ATTENDANCE_DATA);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -761,6 +762,13 @@ export const Attendance = () => {
                         setYear={setCurrentYear}
                     />
                 </div>
+                <button
+                    type="button"
+                    className="attendance-change-request-btn"
+                    onClick={() => navigate('/attendance/change-requests')}
+                >
+                    Attendance change request
+                </button>
 
                 {/* Status Key */}
                 <div className="status-key">

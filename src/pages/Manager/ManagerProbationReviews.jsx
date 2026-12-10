@@ -155,10 +155,6 @@ export const ManagerProbationReviews = ({
             Submit probation feedback for your team and track submissions awaiting HR.
           </p>
         </div>
-        <div className="manager-probation-meta-counts">
-          <span>Pending: {summary.pending ?? 0}</span>
-          <span>Submitted: {summary.submitted ?? 0}</span>
-        </div>
       </div>
 
       <div className="manager-probation-filters">

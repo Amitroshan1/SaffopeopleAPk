@@ -20,24 +20,30 @@
 
 .manager-probation-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 4px;
   margin-bottom: 1rem;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
 }
 
 .manager-probation-filters button {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--border, #ddd);
-  border-radius: 6px;
-  background: #fff;
+  flex: 1;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #1e40af;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .manager-probation-filters button.active {
-  background: var(--primary, #2563eb);
+  background: #2563eb;
   color: #fff;
-  border-color: var(--primary, #2563eb);
+  border-color: #2563eb;
 }
 
 .manager-probation-filters button:disabled {

@@ -35,7 +35,7 @@ export function ManagerProfileCard({ profile, loading, showScope = true }) {
   }
 
   const name = profile.name || "—";
-  const address = (profile.current_address || "").trim();
+  const department = profile.designation || (showScope ? scopeLabel(profile) : "");
 
   return (
     <div className="manager-profile-card">
@@ -46,18 +46,15 @@ export function ManagerProfileCard({ profile, loading, showScope = true }) {
           name={profile.name}
           className="manager-profile-card__photo"
           alt={profile.name || "Manager"}
-          initialsBg="#ea580c"
+          initialsBg="#2563eb"
         />
         <div className="manager-profile-card__identity">
           <h3 className="manager-profile-card__name">{name}</h3>
           {profile.mobile ? <p className="manager-profile-card__contact">{profile.mobile}</p> : null}
           {profile.email ? <p className="manager-profile-card__contact">{profile.email}</p> : null}
-          <p className="manager-profile-card__line manager-profile-card__contact">
-            <span>Address</span> {address || "—"}
-          </p>
-          <p className="manager-profile-card__line manager-profile-card__contact">
-            <span>Department</span> {profile.designation || (showScope ? scopeLabel(profile) : "—")}
-          </p>
+          {department && department !== "—" ? (
+            <p className="manager-profile-card__contact">{department}</p>
+          ) : null}
         </div>
       </div>
     </div>

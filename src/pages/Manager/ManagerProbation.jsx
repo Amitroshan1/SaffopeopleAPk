@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaChevronLeft } from "react-icons/fa";
 import { ManagerProbationReviews } from "./ManagerProbationReviews";
-import { fetchManagerProbationReviews } from "./api";
-import { useRefreshOnNavigate } from "../../hooks/useRefreshOnNavigate";
 import "./Manager.css";
 
 const STATUS_FILTERS = [
@@ -14,26 +12,9 @@ const STATUS_FILTERS = [
 export const ManagerProbation = () => {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState("pending");
-  const [counts, setCounts] = useState({ pending: 0, submitted: 0 });
-
-  const reloadCounts = async () => {
-    try {
-      const { summary } = await fetchManagerProbationReviews({ status: "all" });
-      setCounts({
-        pending: summary.pending ?? 0,
-        submitted: summary.submitted ?? 0,
-      });
-    } catch (error) {
-      console.error("Manager probation counts error:", error);
-    }
-  };
-
-  useRefreshOnNavigate(() => {
-    reloadCounts();
-  }, []);
 
   return (
-    <div className="manager-dashboard-wrapper manager-leaves-screen">
+    <div className="manager-dashboard-wrapper manager-leaves-screen manager-tone-probation">
       <div className="manager-leaves-nav">
         <button
           type="button"
@@ -45,15 +26,17 @@ export const ManagerProbation = () => {
           Probation
         </button>
       </div>
-      <div className="manager-status-filters manager-status-filters--orange">
+      <div className="manager-status-filters manager-status-filters--orange" role="tablist">
         {STATUS_FILTERS.map((status) => (
           <button
             key={status.value}
             type="button"
+            role="tab"
+            aria-selected={statusFilter === status.value}
             className={statusFilter === status.value ? "active" : ""}
             onClick={() => setStatusFilter(status.value)}
           >
-            {status.label} {counts[status.value]}
+            {status.label}
           </button>
         ))}
       </div>
@@ -61,7 +44,6 @@ export const ManagerProbation = () => {
         <ManagerProbationReviews
           embedded
           statusFilter={statusFilter}
-          onCountsChange={reloadCounts}
         />
       </div>
     </div>
